@@ -1,57 +1,56 @@
-import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ModuleWithProviders, NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgCircleProgressModule } from 'ng-circle-progress';
+import { TooltipModule } from 'ng2-tooltip-directive';
+import { CarouselModule } from 'ngx-bootstrap/carousel';
 
-import { ComponentsRoutingModule } from './components-routing.module';
-import { NavBarComponent } from './nav-bar/nav-bar.component';
-import { HomeTrajetComponent } from './home-trajet/home-trajet.component';
-import { FooterComponent } from './footer/footer.component';
-import { HomeChecklistComponent } from './home-checklist/home-checklist.component';
-import { HomeCardBlogComponent } from './home-card-blog/home-card-blog.component';
-import { HomeSearchComponent } from './home-search/home-search.component';
-import { HomeVisitComponent } from './home-visit/home-visit.component';
-import { HomeAboutComponent } from './home-about/home-about.component';
-import { HomeAdsComponent } from './home-ads/home-ads.component';
+import { ModalModule } from 'ngx-bootstrap/modal';
+import { NgPipesModule } from 'ngx-pipes';
+import { CommonModule } from '@angular/common';
+import { ModuleWithProviders, NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+
 import { SharedModule } from '../shared/shared.module';
 import { ChecklistStateComponent } from './checklist-state/checklist-state.component';
-import { NgCircleProgressModule } from 'ng-circle-progress';
-import { ProposedChecklistComponent } from './proposed-checklist/proposed-checklist.component';
-import { FolderStateComponent } from './folder-state/folder-state.component';
-import { ToolsbarChecklistComponent } from './toolsbar-checklist/toolsbar-checklist.component';
+import { ComponentsRoutingModule } from './components-routing.module';
+import { ContactListComponent } from './contact-list/contact-list.component';
+import { ContactUsComponent } from './contact-us/contact-us.component';
 import { FilesViewComponent } from './files-view/files-view.component';
+import { FirstReservationDivComponent } from './first-reservation-div/first-reservation-div.component';
+import { FolderStateComponent } from './folder-state/folder-state.component';
+import { FooterComponent } from './footer/footer.component';
+import { HomeAboutComponent } from './home-about/home-about.component';
+import { HomeAdsComponent } from './home-ads/home-ads.component';
+import { HomeCardBlogComponent } from './home-card-blog/home-card-blog.component';
+import { HomeChecklistComponent } from './home-checklist/home-checklist.component';
+import { HomeSearchComponent } from './home-search/home-search.component';
+import { HomeSearch1Component } from './home-search1/home-search1.component';
+import { HomeTrajetComponent } from './home-trajet/home-trajet.component';
+import { HomeVisitComponent } from './home-visit/home-visit.component';
+import { InputSearchAdressComponent } from './input-search-adress/input-search-adress.component';
+import { InputSearchStationComponent } from './input-search-station/input-search-station.component';
+import { LanguageSelectorComponent } from './language-selector/language-selector.component';
+import { ModalAddAddressComponent } from './modal-add-address/modal-add-address.component';
 import { ModalLoginComponent } from './modal-login/modal-login.component';
 import { ModalRegisterComponent } from './modal-register/modal-register.component';
+import { ModalResetPwdComponent } from './modal-reset-pwd/modal-reset-pwd.component';
+import { ModalUserEditComponent } from './modal-user-edit/modal-user-edit.component';
+import { NavBarComponent } from './nav-bar/nav-bar.component';
+// import { CarouselModule } from 'ngx-owl-carousel-o';
+import { PaymentsComponent } from './payments/payments.component';
+import { PreloaderChecklistCreateComponent } from './preloader-checklist-create/preloader-checklist-create.component';
+import { PreloaderChecklistDetailsComponent } from './preloader-checklist-details/preloader-checklist-details.component';
+import { PreloaderChecklistListComponent } from './preloader-checklist-list/preloader-checklist-list.component';
 import { PreloaderHomeComponent } from './preloader-home/preloader-home.component';
+import { PreloaderImgComponent } from './preloader-img/preloader-img.component';
 import { PreloaderRouteDetailsComponent } from './preloader-route-details/preloader-route-details.component';
 import { PreloaderRouteListComponent } from './preloader-route-list/preloader-route-list.component';
-import { PreloaderChecklistListComponent } from './preloader-checklist-list/preloader-checklist-list.component';
-import { PreloaderChecklistDetailsComponent } from './preloader-checklist-details/preloader-checklist-details.component';
-import { PreloaderChecklistCreateComponent } from './preloader-checklist-create/preloader-checklist-create.component';
-import { HomeSearch1Component } from './home-search1/home-search1.component';
-import { InputSearchStationComponent } from './input-search-station/input-search-station.component';
-import { InputSearchAdressComponent } from './input-search-adress/input-search-adress.component';
-import { FirstReservationDivComponent } from './first-reservation-div/first-reservation-div.component';
-import { ModalUserEditComponent } from './modal-user-edit/modal-user-edit.component';
-import { ModalAddAddressComponent } from './modal-add-address/modal-add-address.component';
-import { IvyCarouselModule } from 'angular-responsive-carousel';
-// import { CarouselModule } from 'ngx-owl-carousel-o';
-import { TooltipModule } from 'ng2-tooltip-directive';
-import { NgPipesModule } from 'ngx-pipes';
-import { ModalResetPwdComponent } from './modal-reset-pwd/modal-reset-pwd.component';
-import { PricingComponent } from './pricing/pricing.component';
-import { PaymentsComponent } from './payments/payments.component';
-import { ContactUsComponent } from './contact-us/contact-us.component';
-import { ContactListComponent } from './contact-list/contact-list.component';
-import { CarouselModule } from 'ngx-bootstrap/carousel';
-import { ModalModule } from 'ngx-bootstrap/modal';
 import { PreloaderComponent } from './preloader/preloader/preloader.component';
-import { PreloaderImgComponent } from './preloader-img/preloader-img.component';
-import { StripeFormComponent } from './stripe-form/stripe-form.component';
+import { PricingComponent } from './pricing/pricing.component';
+import { ProposedChecklistComponent } from './proposed-checklist/proposed-checklist.component';
 import { StripCardComponent } from './strip-card/strip-card.component';
+import { StripeFormComponent } from './stripe-form/stripe-form.component';
 import { StripeComponent } from './stripe-payment/stripe.component';
-import { LanguageSelectorComponent } from './language-selector/language-selector.component';
-import { NgxMapboxGLModule } from 'ngx-mapbox-gl';
+import { ToolsbarChecklistComponent } from './toolsbar-checklist/toolsbar-checklist.component';
+
 
 
 @NgModule({
@@ -100,9 +99,6 @@ import { NgxMapboxGLModule } from 'ngx-mapbox-gl';
   imports: [
     CommonModule,
     // CarouselModule,
-    NgxMapboxGLModule.withConfig({
-      accessToken: 'pk.eyJ1Ijoibmlsb2JvYnkiLCJhIjoiY2t0bTY4ZWFzMG5pMDJubWp1dTQzaGo5NyJ9.AMsPtdLuutboBJivusJ9yA' // Remplacez par votre propre token
-    }),
     ComponentsRoutingModule,
     CarouselModule.forRoot(),
     NgPipesModule,

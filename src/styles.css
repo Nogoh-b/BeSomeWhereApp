@@ -709,9 +709,6 @@ circle-progress {
   font-weight: 700!important;
 }
 
-.mapboxgl-control-container{
-  display:  none;
-}
 .btn-custom {
     background-color: transparent;
     color: #ffd15c!important;

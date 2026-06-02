@@ -1,17 +1,22 @@
-import { PointService } from 'src/app/service/point/point.service';
-import { ToastComponent } from './../../shared/toast/toast.component';
-import { RouteService } from './../../service/route/route.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
-import { Point } from 'src/app/model/Model/Point';
-import * as globals from 'src/global';
-import { RouteStatus } from 'src/app/model/Model/Route';
+import * as L from 'leaflet';
 import { HomeSearch1Component } from 'src/app/components/home-search1/home-search1.component';
+import { Point } from 'src/app/model/Model/Point';
+import { RouteStatus } from 'src/app/model/Model/Route';
 import { MapService } from 'src/app/service/map/map.service';
+import { OpenStreetMapService } from 'src/app/service/open-street-map.service';
+import { PointService } from 'src/app/service/point/point.service';
 import { SharedService } from 'src/app/service/shared/shared.service';
-import { MapboxService } from 'src/app/service/mapbox.service';
-import * as mapboxgl from 'mapbox-gl';
-const H = window['H'];
+import * as globals from 'src/global';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+
+
+import { RouteService } from './../../service/route/route.service';
+import { ToastComponent } from './../../shared/toast/toast.component';
+
+
+
 
 @Component({
   selector: 'app-choose-point',
@@ -21,18 +26,19 @@ const H = window['H'];
 export class ChoosePointComponent implements AfterViewInit {
   @ViewChild('h') h ;
   extra: any;
-  @ViewChild('map') mapContainer: ElementRef;
+  @ViewChild('mapLeaflet1') mapLeaflet1Container: ElementRef;
   @ViewChild(ToastComponent) toast_c: ToastComponent;
   @ViewChild(HomeSearch1Component) search_c: HomeSearch1Component;
 
-  map: any;
+  mapLeaflet1: L.Map;
+  mapLeaflet2: L.Map;
   aroundPoints: Point[] ;
   mapObjects: any[] = [];
   selected_adr: Point ;
   selected_index: number ;
 
 
-  center: [number, number] = [4.35121, 50.8551];
+  center: [number, number] = [50.8551, 4.35121]; // Leaflet: [lat, lng]
   circleRadius: number = 1000; // Rayon du cercle en mètres
   circleData: any;
   circlePaint: any;
@@ -53,7 +59,7 @@ export class ChoosePointComponent implements AfterViewInit {
   }
   constructor(private router: Router,
     private route: ActivatedRoute,
-    private mapboxService: MapboxService,
+    private osmService: OpenStreetMapService,
     private mapService: MapService,
     private pointService: PointService ,
     private sharedService : SharedService,
@@ -66,16 +72,32 @@ export class ChoosePointComponent implements AfterViewInit {
     console.log('this.extra ',typeof this.extra.s  );
   }
 
-  ngAfterViewInit(): void {
-
-
-      // Ajouter une icône personnalisée
-    mapboxgl.Map.prototype.on('load', function() {
-      // this.addImage('custom-marker', '/assets/img/map_point.png');
+  private initLeafletMap(container: ElementRef | HTMLElement, center: [number, number], zoom: number): L.Map {
+    const el = container instanceof ElementRef ? container.nativeElement : container;
+    const map = L.map(el, {
+      center: center,
+      zoom: zoom,
+      zoomControl: true
     });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 22
+    }).addTo(map);
+    return map;
+  }
 
-    this.center = this.mapboxService.getCenter();
-    this.circlePaint = this.mapboxService.getCirclePaint();
+  ngAfterViewInit(): void {
+    this.center = this.osmService.getCenter();
+    // Leaflet uses [lat, lng], so swap if needed
+    this.center = [this.center[1], this.center[0]]; // getCenter returns [lng, lat], convert to [lat, lng]
+
+    // Initialize mapLeaflet1 (hidden map) - this div is always in the DOM
+    if (this.mapLeaflet1Container) {
+      this.mapLeaflet1 = this.initLeafletMap(this.mapLeaflet1Container, this.center, 10);
+    }
+
+    // mapLeaflet2 is inside <section *ngIf="station_">, so it will be initialized
+    // after station_ is loaded (see below)
 
     if(!this.extra.station){
       this.aroundPoints = []
@@ -86,9 +108,21 @@ export class ChoosePointComponent implements AfterViewInit {
       console.log(this.station_ , 'station_ ')
       // alert(JSON.stringify(this.station_))
       setTimeout(() => {
+        // Initialize mapLeaflet2 now that station_ is set and the DOM has rendered
+        // Use document.getElementById instead of @ViewChild because the element is inside *ngIf
+        const mapEl = document.getElementById('mapLeaflet2');
+        if (mapEl && !this.mapLeaflet2) {
+          this.mapLeaflet2 = this.initLeafletMap(mapEl, this.center, 10);
+          this.addClickEventListenerToMap(this.mapLeaflet2);
+          // Force size recalculation since container was just added to DOM
+          setTimeout(() => {
+            if (this.mapLeaflet2) {
+              this.mapLeaflet2.invalidateSize();
+            }
+          }, 100);
+        }
+
         this.search_c && this.search_c.init(this.station_)
-        // this.map = this.initializeMap();
-        // this.addClickEventListenerToMap(this.map)
         this.addAroundPoints()
         this.mapService.search({q: this.extra.address}).subscribe(result =>{
           console.log('init()=>choosePoint() ', result)
@@ -137,8 +171,8 @@ export class ChoosePointComponent implements AfterViewInit {
     // this.addMarker({lat : centerPoint.lattitude, lng: centerPoint.longitude}, centerPoint.address + ', '+centerPoint.city+ ', '+centerPoint.country)
 
     // this.addCircleToMap(this.map,centerPoint);
-    this.circleData = this.mapboxService.getCircleData(centerPoint);
-    this.circlePaint = this.mapboxService.getCirclePaint();
+    this.circleData = this.osmService.getCircleData(centerPoint);
+    this.circlePaint = this.osmService.getCirclePaint();
     // this.aroundPoints.forEach(point => {
     //   // this.addMarker({lat : point.lattitude, lng: point.longitude}, point.address + ', '+point.city+ ', '+point.country)
     // });
@@ -167,30 +201,8 @@ export class ChoosePointComponent implements AfterViewInit {
   }
 
   initializeMap() {
-    const platform = new H.service.Platform({
-      apiKey: 'EUG3oA3f96-F-8tdkrL7M8Nuvb69UHY_Ww35-dvPcMY',
-      useCIT: true,
-      useHTTPS: true
-    });
-
-    var defaultLayers = platform.createDefaultLayers({lg: 'fr'});
-    //Step 2: initialize a map
-    var map = new H.Map(document.getElementById('map'),
-      defaultLayers.vector.normal.map,{
-      center: {lng: 10.18519 , lat: 36.79482},
-      zoom: 10,
-      pixelRatio: window.devicePixelRatio || 1
-    });
-    // add a resize listener to make sure that the map occupies the whole container
-    window.addEventListener('resize', () => map.getViewPort().resize());
-
-    //Step 3: make the map interactive
-    // MapEvents enables the event system
-    // Behavior implements default interactions for pan/zoom (also on mobile touch environments)
-    var behavior = new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
-
-
-    return map;
+    // Leaflet maps are initialized in ngAfterViewInit
+    return null;
   }
 
   convertSeconds(seconds: number): string {
@@ -198,37 +210,20 @@ export class ChoosePointComponent implements AfterViewInit {
   }
 
   addMarker(coord, adr){
+    if (!this.mapLeaflet2) return;
 
-    // this.circleData = this.mapboxService.getCircleData();
-    // this.circlePaint = this.mapboxService.getCirclePaint();
-    return
-    //Create the svg mark-up
-    var svgMarkup = '<svg width="5em" height="5em" viewBox="0 0 24 24"  xmlns="http://www.w3.org/2000/svg">' +
-    '<g>'+
-    '        <path fill="none" d="M0 0h24v24H0z"/>'+
-    '        <path d="M12 20.9l4.95-4.95a7 7 0 1 0-9.9 0L12 20.9zm0 2.828l-6.364-6.364a9 9 0 1 1 12.728 0L12 23.728zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/>'+
-    '    </g>'+
-    '</svg>';
-    var icon = new H.map.DomIcon(globals.divMap);
-
-    var myIcon = new H.map.Icon(svgMarkup, {
-      anchor: {x: 0, y: 0}
-    }),
-    marker = new H.map.Marker(coord,  {
-      icon: myIcon
-    });
-    var standardMarker = new H.map.Marker(new H.geo.Point( coord.lat, coord.lng ));
-    // add custom data to the marker
-    marker.setData("index" + 1);
-
-    // set draggable attribute on the marker so it can recieve drag events
-    marker.draggable = true;
-    // this.map.addObject(marker);
-    const obj = this.map.addObject(standardMarker);
-    this.mapObjects.push(obj)
+    const marker = L.marker([coord.lat, coord.lng]).addTo(this.mapLeaflet2);
+    if (adr) {
+      marker.bindPopup(adr);
+    }
+    this.mapObjects.push(marker);
   }
   removeMarker(objs: any[]){
-    this.map.removeObjects(objs);
+    objs.forEach(obj => {
+      if (this.mapLeaflet2 && obj) {
+        this.mapLeaflet2.removeLayer(obj);
+      }
+    });
     while (objs.length > 0) {
       objs.pop()
     }
@@ -236,9 +231,11 @@ export class ChoosePointComponent implements AfterViewInit {
   }
 
   setCenter(point: Point){
-    this.center = [point.longitude, point.lattitude];
-
-    // this.map.setCenter({lat: point.lattitude, lng: point.longitude});
+    // Leaflet uses [lat, lng]
+    this.center = [point.lattitude, point.longitude];
+    if (this.mapLeaflet2) {
+      this.mapLeaflet2.setView([point.lattitude, point.longitude], 10);
+    }
   }
   getMarkerData(): any {
     return {
@@ -247,39 +244,30 @@ export class ChoosePointComponent implements AfterViewInit {
         'type': 'Feature',
         'geometry': {
           'type': 'Point',
-          'coordinates': this.center
+          'coordinates': [this.center[1], this.center[0]] // [lng, lat] for GeoJSON
         },
         'properties': {}
       }]
     };
   }
-  addClickEventListenerToMap(map) {
-    // add 'tap' listener
-    let t = this
+  addClickEventListenerToMap(map: L.Map) {
     this.isLoadingMap = true;
-    map.addEventListener('tap', function (evt) {
-      var coords =  map.screenToGeo(evt.currentPointer.viewportX, evt.currentPointer.viewportY);
-      console.log(coords)
-    }, false);
-    map.addEventListener('mapviewchangeend', function () {
+    map.on('click', function (evt: L.LeafletMouseEvent) {
+      console.log('Coords:', evt.latlng);
+    });
+    map.on('load', function () {
       console.log('La carte a fini de charger');
-    }, false);
+    });
   }
 
-  addCircleToMap(map, point: Point){
-    map.addObject(new H.map.Circle(
-      // The central point of the circle
-      {lat:point.lattitude, lng:point.longitude},
-      // The radius of the circle in meters
-      3000,
-      {
-        style: {
-          strokeColor: 'rgba(55, 85, 170, 0.2)', // Color of the perimeter
-          lineWidth: 2,
-          fillColor: 'rgba(0, 128, 0, 0.2)'  // Color of the circle
-        }
-      }
-    ));
+  addCircleToMap(map: L.Map, point: Point){
+    L.circle([point.lattitude, point.longitude], {
+      radius: 3000,
+      color: 'rgba(55, 85, 170, 0.2)',
+      fillColor: 'rgba(0, 128, 0, 0.2)',
+      fillOpacity: 0.2,
+      weight: 2
+    }).addTo(map);
   }
 
   addAroundPoints(){
@@ -367,7 +355,7 @@ export class ChoosePointComponent implements AfterViewInit {
 
     // alert(switched)
     this.loading = true
-    // this.toast_c.open('Be SomeWhere','Aucun traje n&apos;a été trouvé ! vous pouvez modifier vos informations pour trouver le trajet adéquat',2000)
+    // this.toast_c.open('Be SomeWhere','Aucun traje n'a été trouvé ! vous pouvez modifier vos informations pour trouver le trajet adéquat',2000)
     // return
     // this.routeService.get({starting_date : this.h.date, point_a : pointA.id, point_b : pointB.id , status : RouteStatus.Available.toString(), to_station : switched   }).subscribe(result =>{
     const queryParams = {starting_date : this.h.date, point_a : this.h.station.id , point_b : this.selected_adr.id , status : RouteStatus.Available.toString(), to_station : !switched ? 1 : 0}

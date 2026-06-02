@@ -1,12 +1,4 @@
 
-mgl-map {
-  width: 100%;
-  height: 100%;
-  height: 90%;
-}
-.mapboxgl-canvas-container.mapboxgl-interactive.mapboxgl-touch-drag-pan.mapboxgl-touch-zoom-rotate {
-  height: 100%;
-}
 .card{
   margin-bottom: 0!important;
 }

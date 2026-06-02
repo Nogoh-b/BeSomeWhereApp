@@ -1,10 +1,16 @@
 import { Observable } from 'rxjs';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import * as globals from '../../../global'
-import {Drive}from '../../model/Model/Drive'
 import { PointMap } from 'src/app/model/map/point';
-import { MapboxService } from '../mapbox.service';
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
+
+
+
+import { OpenStreetMapService } from '../open-street-map.service';
+
+
+
+
 declare let H: any;
 
 @Injectable({
@@ -14,7 +20,7 @@ export class MapService {
   apiKey = 'iQXmtS5NDoiQC8cT-STdItKFmcLcNQBo8oBXhsKYbxw';
 
 
-  constructor(private httpClient: HttpClient, private mapboxService: MapboxService) { }
+  constructor(private httpClient: HttpClient, private osmService: OpenStreetMapService) { }
 
   // eslint-disable-next-line @typescript-eslint/naming-convention
   initializeMap(center: PointMap,zoom: number,lg: string) {
@@ -400,111 +406,68 @@ export class MapService {
   }
 
   search(data?: any): Observable<any>{
-
-    let URL_SCHEMA = 'https://geocode.search.hereapi.com/v1/geocode';
-
-    const headers = new Headers();
-    headers.append('Content-Type', 'application/json');
-    let  params = new HttpParams();
-    const headers1 = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    };
-    if(data){
-      params = params.append('lang', 'fr');
-      params = params.append('q', data.q);
-      params = params.append('in', 'countryCode:TUN');
-      params = params.append('apiKey', this.apiKey);
-
-    }
-
-    console.log('requête : '+ URL_SCHEMA,' ', params );
-    return this.mapboxService.searchAddress(data.q); //this.httpClient.get<any>(URL_SCHEMA ,{params});
+    return this.osmService.searchAddress(data.q);
   }
 
   getMatrix(data?: any): Observable<any>{
-
-    let URL_SCHEMA = 'https://matrix.route.ls.hereapi.com/routing/7.2/calculatematrix.json?mode=balanced;car;traffic:disabled&summaryAttributes=distance,traveltime';
-
-    const headers = new Headers();
-    headers.append('Content-Type', 'application/json');
-    let  params = new HttpParams();
-    const headers1 = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    };
-    if(data){
-      const destinations = data.destinations
-      params = params.append('start0', data.start0.toString());
-      params = params.append('apiKey', this.apiKey);
-      for (let index = 0; index < destinations.length; index++) {
-          params = params.append('destination' + index, destinations[index].toString());
-      }
-      // Object.entries((data)).forEach(([key, value]) => {
-      //   if(value) {
-      //     params = params.append(key.toString(), value.toString());
-      //   }
-      // });
-    }
-
-    console.log('requête : '+ URL_SCHEMA,' ', params );
-    return this.mapboxService.getMatrix(data.start0, data.destinations) //this.httpClient.get<any>(URL_SCHEMA ,{params});
+    return this.osmService.getMatrix(data.start0, data.destinations);
   }
 
   public transformResponse(response: any): any {
     console.log('transformReponse ', response)
+    // Handle Nominatim (OpenStreetMap) API response format
+    // Nominatim returns an array directly: [{display_name, lat, lon, address: {...}}]
+    const items = Array.isArray(response) ? response : [];
     return {
-      items: response.features.map(feature => ({
-        title: feature.text,
-        id: feature.id,
-        politicalView: "", // Add appropriate data if available
-        resultType: feature.place_type[0], // Adjust if necessary
-        houseNumberType: "MPA", // Placeholder value, adjust if necessary
-        addressBlockType: "block", // Placeholder value, adjust if necessary
-        localityType: "city", // Placeholder value, adjust if necessary
-        administrativeAreaType: "country", // Placeholder value, adjust if necessary
+      items: items.map(item => ({
+        title: item.display_name || "",
+        id: item.place_id?.toString() || "",
+        politicalView: "",
+        resultType: "",
+        houseNumberType: "MPA",
+        addressBlockType: "block",
+        localityType: "city",
+        administrativeAreaType: "country",
         address: {
-          label: feature.place_name,
-          countryCode: feature.context && feature.context.find(c => c.id.startsWith('country'))?.short_code || "",
-          countryName: feature.context && feature.context.find(c => c.id.startsWith('country'))?.text || "",
-          stateCode: feature.context && feature.context.find(c => c.id.startsWith('region'))?.short_code || "",
-          state: feature.context && feature.context.find(c => c.id.startsWith('region'))?.text || "",
-          countyCode: "", // Placeholder value, adjust if necessary
-          county: "", // Placeholder value, adjust if necessary
-          city: feature.context && feature.context.find(c => c.id.startsWith('place'))?.text || "",
-          district: feature.context && feature.context.find(c => c.id.startsWith('neighborhood'))?.text || "",
-          subdistrict: "", // Placeholder value, adjust if necessary
-          street: feature.properties.address || "",
-          streets: [], // Placeholder value, adjust if necessary
-          block: "", // Placeholder value, adjust if necessary
-          subblock: "", // Placeholder value, adjust if necessary
-          postalCode: feature.context && feature.context.find(c => c.id.startsWith('postcode'))?.text || "",
-          houseNumber: "", // Placeholder value, adjust if necessary
-          building: "", // Placeholder value, adjust if necessary
-          unit: "" // Placeholder value, adjust if necessary
+          label: item.display_name || "",
+          countryCode: item.address?.country_code || "",
+          countryName: item.address?.country || "",
+          stateCode: "",
+          state: item.address?.state || "",
+          countyCode: "",
+          county: item.address?.county || "",
+          city: item.address?.city || item.address?.town || item.address?.village || "",
+          district: item.address?.suburb || "",
+          subdistrict: "",
+          street: item.address?.road || item.address?.pedestrian || "",
+          streets: [],
+          block: "",
+          subblock: "",
+          postalCode: item.address?.postcode || "",
+          houseNumber: item.address?.house_number || "",
+          building: "",
+          unit: ""
         },
-        postalCodeDetails: [], // Placeholder value, adjust if necessary
+        postalCodeDetails: [],
         position: {
-          lat: feature.geometry.coordinates[1],
-          lng: feature.geometry.coordinates[0]
+          lat: parseFloat(item.lat) || 0,
+          lng: parseFloat(item.lon) || 0
         },
-        access: [], // Placeholder value, adjust if necessary
-        distance: 0, // Placeholder value, adjust if necessary
-        mapView: {}, // Placeholder value, adjust if necessary
-        categories: feature.properties.category ? [feature.properties.category] : [],
-        foodTypes: [], // Placeholder value, adjust if necessary
+        access: [],
+        distance: 0,
+        mapView: {},
+        categories: [],
+        foodTypes: [],
         houseNumberFallback: true,
         estimatedPointAddress: true,
-        timeZone: {}, // Placeholder value, adjust if necessary
-        scoring: {}, // Placeholder value, adjust if necessary
-        parsing: {}, // Placeholder value, adjust if necessary
-        streetInfo: [], // Placeholder value, adjust if necessary
-        countryInfo: {}, // Placeholder value, adjust if necessary
-        translations: {}, // Placeholder value, adjust if necessary
-        mapReferences: {}, // Placeholder value, adjust if necessary
-        related: [] // Placeholder value, adjust if necessary
+        timeZone: {},
+        scoring: {},
+        parsing: {},
+        streetInfo: [],
+        countryInfo: {},
+        translations: {},
+        mapReferences: {},
+        related: []
       }))
     };
   }

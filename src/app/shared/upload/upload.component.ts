@@ -1,10 +1,11 @@
-import {Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
-import * as globals from "../../../global";
-import {HttpClient, HttpParams} from "@angular/common/http";
-import {DomSanitizer} from "@angular/platform-browser";
 import imageCompression from 'browser-image-compression';
-import { async } from 'rxjs';
+import { HttpClient, HttpParams } from "@angular/common/http";
+import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
+import { DomSanitizer } from "@angular/platform-browser";
+
+import * as globals from "../../../global";
+
 @Component({
   selector: 'app-upload',
   templateUrl: './upload.component.html',
@@ -18,7 +19,7 @@ export class UploadComponent implements OnInit {
   loading = false;
   myForm: FormGroup;
   @Input() is_not_empty = false;
-  @Input() url = globals.SERVER_FOR_UPLOAD+'upload-file.php';
+  @Input() url = globals.SERVER_FOR_UPLOAD+'upload-file.php'; 
   @Input() deleteAll = false;
   @Input() just_for_file = false;
   @Input() for_wp_server = false;

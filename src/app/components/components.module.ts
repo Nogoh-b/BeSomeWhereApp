@@ -51,7 +51,7 @@ import { StripeFormComponent } from './stripe-form/stripe-form.component';
 import { StripCardComponent } from './strip-card/strip-card.component';
 import { StripeComponent } from './stripe-payment/stripe.component';
 import { LanguageSelectorComponent } from './language-selector/language-selector.component';
-import { NgxMapboxGLModule } from 'ngx-mapbox-gl';
+import { NgxMapLibreGLModule } from '@maplibre/ngx-maplibre-gl';
 
 
 @NgModule({
@@ -100,9 +100,7 @@ import { NgxMapboxGLModule } from 'ngx-mapbox-gl';
   imports: [
     CommonModule,
     // CarouselModule,
-    NgxMapboxGLModule.withConfig({
-      accessToken: 'pk.eyJ1Ijoibmlsb2JvYnkiLCJhIjoiY2t0bTY4ZWFzMG5pMDJubWp1dTQzaGo5NyJ9.AMsPtdLuutboBJivusJ9yA' // Remplacez par votre propre token
-    }),
+    NgxMapLibreGLModule,
     ComponentsRoutingModule,
     CarouselModule.forRoot(),
     NgPipesModule,

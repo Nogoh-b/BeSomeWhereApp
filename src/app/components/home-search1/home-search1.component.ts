@@ -198,8 +198,7 @@ export class HomeSearch1Component implements AfterViewInit {
     if(this.route.url.includes('/trajet')){
       // let start0 = this.switched ? pointB.longitude+','+pointB.lattitude : pointA.longitude+','+pointA.lattitude
       let start0 = [pointA.longitude ,pointA.lattitude]
-
-
+      let origin = {longitude: pointA.longitude, lattitude: pointA.lattitude}
 
       this.pointService.get({ all: true, status: 0}).subscribe(points =>{
         let destinations: [number, number][] = [];

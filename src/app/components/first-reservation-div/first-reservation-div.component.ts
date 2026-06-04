@@ -5,7 +5,7 @@ import { UserService } from 'src/app/service/user/user.service';
 import { Component, OnInit, Input, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { MapService } from 'src/app/service/map/map.service';
 import { MapboxService } from 'src/app/service/mapbox.service';
-import { LngLatLike } from 'mapbox-gl';
+import { LngLatLike } from 'maplibre-gl';
 declare let bootstrap: any;
 
 @Component({
@@ -29,7 +29,10 @@ export class FirstReservationDivComponent implements OnInit {
   @Input() after_reservation = true
   circleData ;
     circlePaint ;
-  constructor(private mapboxService: MapboxService,private mapService: MapService, private userServiceFireBase: UserServiceFireBase, private userService: UserService) { }
+  mapStyle: any;
+  constructor(private mapboxService: MapboxService,private mapService: MapService, private userServiceFireBase: UserServiceFireBase, private userService: UserService) {
+    this.mapStyle = this.mapboxService.mapStyle;
+  }
   marginBottomValue: string = '0px'; // Valeur par défaut de margin-bottom
   center: LngLatLike = [2.3522, 48.8566];
   zoom = 10;

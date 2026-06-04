@@ -709,7 +709,7 @@ circle-progress {
   font-weight: 700!important;
 }
 
-.mapboxgl-control-container{
+.maplibregl-control-container{
   display:  none;
 }
 .btn-custom {

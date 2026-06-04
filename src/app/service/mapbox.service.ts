@@ -1,49 +1,115 @@
-import { Injectable } from '@angular/core';
+import * as maplibregl from 'maplibre-gl';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import * as mapboxgl from 'mapbox-gl';
+import { Injectable } from '@angular/core';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class MapboxService {
-  private accessToken = 'pk.eyJ1Ijoibmlsb2JvYnkiLCJhIjoiY2t0bTY4ZWFzMG5pMDJubWp1dTQzaGo5NyJ9.AMsPtdLuutboBJivusJ9yA';
-  private baseUrl = 'https://api.mapbox.com/geocoding/v5/mapbox.places';
-  private baseUrlDirections = 'https://api.mapbox.com/directions-matrix/v1/mapbox/walking';
-  map: mapboxgl.Map;
+  private baseUrlGeocoding = 'https://photon.komoot.io/api/';
+  private baseUrlMatrix = 'https://router.project-osrm.org/table/v1/foot';
+  map: maplibregl.Map;
 
-  markers: mapboxgl.Marker[] = [];
+  markers: maplibregl.Marker[] = [];
 
+  // Style libre basé sur les tuiles OpenStreetMap (aucun token requis)
+  mapStyle: any = {
+    version: 8,
+    sources: {
+      osm: {
+        type: 'raster',
+        tiles: [
+          'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
+          'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
+          'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        ],
+        tileSize: 256,
+        attribution: '© OpenStreetMap contributors'
+      }
+    },
+    layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+  };
 
   initializeMap(container: string, center: [number, number], zoom: number) {
-    this.map = new mapboxgl.Map({
+    this.map = new maplibregl.Map({
       container,
-      style: 'mapbox://styles/mapbox/streets-v11',
+      style: this.mapStyle,
       center,
       zoom
     });
 
-    this.map.addControl(new mapboxgl.NavigationControl());
+    this.map.addControl(new maplibregl.NavigationControl());
   }
   centerOnCoordinatesWithMarker(lngLat: [number, number], popupText: string, zoom: number = 10) {
     this.map.flyTo({ center: lngLat, zoom });
     this.addMarker(lngLat, popupText);
   }
-  constructor(private http: HttpClient) {
-    (mapboxgl as any).accessToken = this.accessToken;
-  }
- 
+  constructor(private http: HttpClient) { }
+
   searchAddress(query: string, country: string = 'TN'): Observable<any> {
-    const url = `${this.baseUrl}/${encodeURIComponent(query)}.json?access_token=${this.accessToken}&language=fr`;
-    // const url = `${this.baseUrl}/${encodeURIComponent(query)}.json?access_token=${this.accessToken}&country=${country}&language=fr`;
-    console.log(url)
-    return this.http.get(url);
+    const q = (query || '').trim();
+    // On évite les requêtes inutiles (autocomplétion sur 1-2 caractères)
+    if (q.length < 3) {
+      return of({ type: 'FeatureCollection', features: [] });
+    }
+    const url = `${this.baseUrlGeocoding}?lang=fr&limit=5&q=${encodeURIComponent(q)}`;
+    // Photon renvoie déjà un GeoJSON ; on adapte les propriétés au format Mapbox Geocoding
+    return this.http.get<any>(url).pipe(
+      map(res => this.toMapboxGeocoding(res && res.features ? res.features : []))
+    );
+  }
+
+  private toMapboxGeocoding(features: any[]): any {
+    return {
+      type: 'FeatureCollection',
+      features: features.map(f => {
+        const p = f.properties || {};
+        const city = p.city || p.town || p.village || p.county || '';
+        const context: any[] = [];
+        if (p.country) {
+          context.push({ id: 'country.1', short_code: (p.countrycode || '').toUpperCase(), text: p.country });
+        }
+        if (p.state) {
+          context.push({ id: 'region.1', short_code: p.state_code || '', text: p.state });
+        }
+        if (city) {
+          context.push({ id: 'place.1', text: city });
+        }
+        if (p.district || p.suburb) {
+          context.push({ id: 'neighborhood.1', text: p.district || p.suburb });
+        }
+        if (p.postcode) {
+          context.push({ id: 'postcode.1', text: p.postcode });
+        }
+        const label = [p.name, p.street, p.postcode, city, p.state, p.country]
+          .filter(Boolean)
+          .join(', ');
+        return {
+          id: `place.${p.osm_id || ''}`,
+          type: 'Feature',
+          place_type: [p.type || p.osm_key || 'place'],
+          text: p.name || label,
+          place_name: label,
+          context,
+          properties: {
+            address: [p.street, p.housenumber].filter(Boolean).join(' '),
+            category: p.osm_key || ''
+          },
+          geometry: {
+            type: 'Point',
+            coordinates: (f.geometry && f.geometry.coordinates) || [0, 0]
+          }
+        };
+      })
+    };
   }
 
   getMatrix(from: [number, number], to: [number, number][]): Observable<any> {
     const coordinates = [from, ...to].map(coord => coord.join(',')).join(';');
-    const url = `${this.baseUrlDirections}/${coordinates}?access_token=${this.accessToken}&sources=0&destinations=all`;
-    console.log('matrix_url ', url)
+    const url = `${this.baseUrlMatrix}/${coordinates}?sources=0&annotations=duration`;
     return this.http.get(url);
   }
 
@@ -77,7 +143,7 @@ export class MapboxService {
 
 
   addMarker(lngLat: [number, number], popupText: string) {
-    const marker = new mapboxgl.Marker()
+    const marker = new maplibregl.Marker()
       .setLngLat(lngLat)
       .addTo(this.map);
 

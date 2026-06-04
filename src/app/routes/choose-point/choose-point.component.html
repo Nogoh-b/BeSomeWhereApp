@@ -1,118 +1,16 @@
 
-<div class="w-100 h-100 d-none">
-  <mgl-map
-  [style]="'mapbox://styles/mapbox/streets-v11'"
-  [zoom]="[12]"
-  [center]="center"
-  [interactive]="true"
-  [attributionControl]="true"
-  [scrollZoom]="true"
-  [doubleClickZoom]="true"
-  [touchZoomRotate]="true"
-  [keyboard]="true"
-  [dragRotate]="true"
-  [touchPitch]="true"
-  [pitchWithRotate]="true"
-  [dragPan]="true"
-  [maxZoom]="22"
-  [minZoom]="0"
-  [antialias]="true"
-  [locale]="{
-    'en': 'English',
-    'fr': 'French'
-  }"
->
-  <!-- Point spécifique -->
-  <mgl-geojson-source
-    id="marker-data"
-    [data]="getMarkerData()"
-  >
-  </mgl-geojson-source>
-
-  <!-- Cercle -->
-  <mgl-geojson-source
-    id="circle-data"
-    [data]="circleData"
-  >
-  </mgl-geojson-source>
-
-  <mgl-layer
-    id="circle"
-    type="circle"
-    source="circle-data"
-    [paint]="circlePaint"
-  >
-  </mgl-layer>
-</mgl-map>
-
-</div>
-
-
-
 <!-- <section *ngIf="station_"> -->
 <section *ngIf="station_" class="d-none1" >
   <div class="d-flex d-lg-flex flex-column-reverse flex-lg-row-reverse g-0 row" style="min-height: 100%; height: 100%;">
-      <div class="col-lg-8 pe-0 ps-0">
+      <div class="col-lg-8 pe-0 ps-0 ">
           <div style="width: 100%" class="h-100 map_container">
-            <!-- <div #map id="map" class="map h-100" width="100%" height="600"  > -->
-              <mgl-map class="d-none"
-              [style]="'mapbox://styles/mapbox/streets-v11'"
-              [zoom]="[12]"
-              [center]="center"
-              [interactive]="true"
-              [attributionControl]="true"
-              [scrollZoom]="true"
-              [doubleClickZoom]="true"
-              [touchZoomRotate]="true"
-              [keyboard]="true"
-              [dragRotate]="true"
-              [touchPitch]="true"
-              [pitchWithRotate]="true"
-              [dragPan]="true"
-              [maxZoom]="22"
-              [minZoom]="0"
-              [antialias]="true"
-              [locale]="{
-                'en': 'English',
-                'fr': 'French'
-              }"
-            >
-              <!-- Cercle -->
-              <mgl-geojson-source
-                id="circle-data"
-                [data]="circleData"
-              >
-              </mgl-geojson-source>
-            
-              <mgl-layer
-                id="circle"
-                type="circle"
-                source="circle-data"
-                [paint]="circlePaint"
-              >
-              </mgl-layer>
-            
-              <!-- Point spécifique -->
-              <mgl-geojson-source
-                id="marker-data"
-                [data]="getMarkerData()"
-              >
-              </mgl-geojson-source>
-            
-              <mgl-marker
-              [lngLat]="center"
-              [anchor]="'center'"
-            >
-              <img src="assets/img/map_point.png" alt="Custom Marker" style="width: 50px; height: 50px;" />
-            </mgl-marker>
-            </mgl-map>
 
             <mgl-map
-  [style]="'mapbox://styles/mapbox/streets-v11'"
+  [style]="mapStyle"
   [zoom]="[12]"
   [center]="center"
   [interactive]="true"
-  [attributionControl]="true"
+  [attributionControl]="{}"
   [scrollZoom]="true"
   [doubleClickZoom]="true"
   [touchZoomRotate]="true"
@@ -136,18 +34,10 @@
   >
   </mgl-geojson-source>
 
-  <!-- <mgl-layer
-    id="circle"
-    type="circle"
-    source="circle-data"
-    [paint]="circlePaint"
-  >
-  </mgl-layer> -->
-
-  <!-- Point spécifique -->
+  <!-- Point specifique -->
   <mgl-geojson-source
     id="marker-data"
-    [data]="getMarkerData()"
+    [data]="markerData"
   >
   </mgl-geojson-source>
 
@@ -165,7 +55,7 @@
   </mgl-layer>
 </mgl-map>
 
-            
+
             <!-- </div> -->
 
             <div *ngIf="selected_adr && showContent" class="details_point content">
@@ -190,15 +80,6 @@
 
               <app-home-search1 #home_search class_="bg-white container pb-4 pe-3 ps-3 pt-4 shadow-none p-lg-0" (on_search) ="onSearch($event, '.div-propostion')" (points_retreived) = "points_retreived($event)" #h [screen_all] = false [date] = "extra && extra.date" [address] = "extra && extra.address"  [station] = "station_" [switched] = "extra && isSwitched(extra.s)" ></app-home-search1>
 
-              <!-- <div class="gx-0 row">
-                <div class="input-group mb-3 pe-0 ps-0">
-                    <app-input-search #label1    [label] = " !switch.switched ? 'Adresse' : 'Station / Gare'" class="border col-12 col-lg d-flex flex-column input-group input_search pb-1 pe-3 ps-3 pt-1"></app-input-search>
-                    <app-switch #switch  class="bg-white border-0 border-dark input-group-text me-auto me-lg-0 ms-auto ms-lg-0 pb-3 pt-3"></app-switch>
-                    <app-input-search #label2   [label] = " switch.switched ? 'Adresse' : 'Station / Gare'" class="border col-12 col-lg d-flex flex-column input-group input_search pb-1 pe-3 ps-3 pt-1"></app-input-search>
-
-                </div>
-            </div> -->
-
           </div>
 
             <div class="bg-white container-fluid mb-1 mt-2 p-4 div-propostion" style="z-index: 250;">
@@ -211,7 +92,6 @@
                             <div class="d-flex justify-content-between w-100">
                                   <i class="fa-map-marker-alt fas pe-0 text-danger mt-auto mb-auto mr-2" style="font-size: 1.3rem; margin-right: 5px;"></i>
                                   <h5 class="text-truncate fw-bold mt-2">{{point.title != '' ? point.title : point.address + ', '+point.city+ ', '+point.country}}</h5>
-                                  <!-- <h5 class="text-truncate fw-bold mt-2">{{point.longitude+ ', '+point.lattitude}}</h5> -->
                                    <div>
                                      <img src="./assets/img/walk.png" style="width: 18px; height:18px;" width="25" height="25" alt="">
                                      <small class="mb-auto mt-auto text-danger">{{convertSeconds(point.distance)}}</small>
@@ -220,13 +100,10 @@
                           </a>
                   </div>
                 </div>
-      
+
                 <div class="d-flex align-items-center pt-3 ">
-                  <!-- <button class="open_content mt-4" (click)="openContent()" *ngIf="!showContent"><i class="fas fa-eye">{{'important_information' | translate}}</i> </button> -->
-                  <!-- <p *ngIf="!showContent && selected_adr" class="p_title pb-1 ps-3"><span style="cursor: pointer; color: black !important; text-decoration: underline; font-size: 15px;" (click)="openContent()"> {{'important_information' | translate}}</span> </p> -->
                   <app-button  (click)="openContent()" *ngIf="!showContent && selected_adr" [loading]="loading" class_="" btn_class=" open_content w-auto border-danger btn-custom1 text-danger z-3" [text]="'important_information' | translate"></app-button>
 
-                  <!-- <p *ngIf="!showContent && selected_adr" class="p_title pb-1 ps-3"><span style="cursor: pointer; color: black !important; text-decoration: underline; font-size: 15px;" (click)="openContent()"> {{'important_information' | translate}} {{showContent}}</span> </p> -->
                   <button [disabled]="!informationReaded" *ngIf="selected_adr" (click)="getRoute(home_search.switched)" routerLinkActive="router-link-active"  type="text" class="btn-search align-items-center btn btn-lg btn-outline-primary d-flex flex-row-reverse fw-bold justify-content-center ms-auto ms-sm-auto mt-0 mt-sm-0  w-50">
                       <i class="fa-arrow-right fas fw-bolder pb-1 ps-3"></i>{{'continue_option' | translate}}
 
@@ -240,39 +117,9 @@
         </div>
     </div>
 
-
-    <!-- <div class="col-lg-4 h-auto pe-0 pe-lg-4 ps-0 ps-lg-4 pt-0">
-      <div>
-          <div  class="bg-white container-fluid mb-1 mt-1 p-4">
-
-              <app-home-search1 class_="bg-white container pb-4 pe-3 ps-3 pt-4 shadow-none p-lg-0" (on_search) ="onSearch()" (points_retreived) = "points_retreived($event)" #h [screen_all] = false [date] = "extra && extra.date" [address] = "extra && extra.address"  [station] = "station_" [switched] = "extra && isSwitched(extra.s)" ></app-home-search1>
-
-          </div>
-          <div class="bg-white container-fluid mb-1 mt-4 p-4">
-              <p class="fs-5  pb-3 text-muted">Liste des points les plus proches de votre addresse :</p>
-              <div class="list-group ">
-                  <a [ngClass]="{active: selected_index === i}" *ngFor="let point of aroundPoints let i = index"  (click)="markOrUnMark(i)" class=" pointer border-2 border-end border-end-0 border-start-0 border-top-0 d-flex flex-column justify-content-center list-group-item list-group-item-action">
-                    <div class="d-flex justify-content-between w-100">
-                          <i class="fa-map-marker-alt fas pe-0 text-danger mt-auto mb-auto mr-2" style="font-size: 1.3rem; margin-right: 5px;"></i>
-                          <h5 class="text-truncate fw-bold mt-2">{{point.address+ ', '+point.city+ ', '+point.country}}</h5>
-                          <small class="mb-auto mt-auto text-danger">{{point.distance}} km</small>
-                      </div>
-                  </a>
-
-              </div>
-              <button (click)="getRoute()" routerLinkActive="router-link-active"  type="text" class="align-items-center btn btn-lg btn-outline-primary d-flex flex-row-reverse fw-bold justify-content-center ms-auto ms-sm-auto mt-4 mt-sm-4  w-50">
-                  <i class="fa-arrow-right fas fw-bolder pb-1 ps-3"></i>{{'continue_option' | translate}}
-
-              </button>
-          </div>
-      </div>
-  </div> -->
-
   </div>
 </section>
 
-
-<!-- <button class="open_content" (click)="openContent()" *ngIf="!showContent"><i class="fas fa-eye"></i> </button> -->
 
 <app-loading *ngIf="loading"></app-loading>
 

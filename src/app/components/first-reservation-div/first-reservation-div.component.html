@@ -15,11 +15,11 @@
         <!-- <div #map id="map" class="map h-1000" [style.height]="'80%'" width="100%" height="150"></div> -->
 
             <mgl-map
-            [style]="'mapbox://styles/mapbox/streets-v11'"
+            [style]="mapStyle"
             [zoom]="[zoom]"
             [center]="center"
             [interactive]="true"
-            [attributionControl]="true"
+            [attributionControl]="{}"
             [scrollZoom]="true"
             [doubleClickZoom]="true"
             [touchZoomRotate]="true"

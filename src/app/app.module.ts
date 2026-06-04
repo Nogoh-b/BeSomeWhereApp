@@ -39,7 +39,7 @@ import { TranslationService } from './service/translation/translation.service';
 import { ConditionsOfSaleComponent } from './pages_utils/conditions-of-sale/conditions-of-sale.component';
 import { LastCommunicationComponent } from './pages_utils/last-communication/last-communication.component';
 import { TermsOfUseAndPrivacypolicyComponent } from './pages_utils/terms-of-use-and-privacypolicy/terms-of-use-and-privacypolicy.component';
-import { NgxMapboxGLModule } from 'ngx-mapbox-gl';
+import { NgxMapLibreGLModule } from '@maplibre/ngx-maplibre-gl';
 import localeFr from '@angular/common/locales/fr';
 // import { NgxStripeModule } from 'ngx-stripe';
 // import {JpImagePreloadModule} from 'ng-image-preload';
@@ -68,9 +68,7 @@ registerLocaleData(localeFr, 'fr');
   imports: [
     BrowserModule,
     AngularFireModule.initializeApp(environment.firebaseConfig),
-    NgxMapboxGLModule.withConfig({
-      accessToken: 'pk.eyJ1Ijoibmlsb2JvYnkiLCJhIjoiY2t0bTY4ZWFzMG5pMDJubWp1dTQzaGo5NyJ9.AMsPtdLuutboBJivusJ9yA' // Remplacez par votre propre token
-    }),
+    NgxMapLibreGLModule,
     // JpImagePreloadModule.forRoot(),
     // AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireAuthModule,

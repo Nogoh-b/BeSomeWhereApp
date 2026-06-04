@@ -10,7 +10,7 @@ import { HomeSearch1Component } from 'src/app/components/home-search1/home-searc
 import { MapService } from 'src/app/service/map/map.service';
 import { SharedService } from 'src/app/service/shared/shared.service';
 import { MapboxService } from 'src/app/service/mapbox.service';
-import * as mapboxgl from 'mapbox-gl';
+import * as maplibregl from 'maplibre-gl';
 const H = window['H'];
 
 @Component({
@@ -33,6 +33,8 @@ export class ChoosePointComponent implements AfterViewInit {
 
 
   center: [number, number] = [4.35121, 50.8551];
+  mapStyle: any;
+  markerData: any;
   circleRadius: number = 1000; // Rayon du cercle en mètres
   circleData: any;
   circlePaint: any;
@@ -58,6 +60,8 @@ export class ChoosePointComponent implements AfterViewInit {
     private pointService: PointService ,
     private sharedService : SharedService,
     private routeService: RouteService) {
+    this.mapStyle = this.mapboxService.mapStyle;
+    this.updateMarkerData();
     // this.station_ = this.router.getCurrentNavigation().extras.state && this.router.getCurrentNavigation().extras.state.station;
     this.route.queryParams.subscribe(params => {
       this.extra = params//this.router.getCurrentNavigation().extras.state;
@@ -70,7 +74,7 @@ export class ChoosePointComponent implements AfterViewInit {
 
 
       // Ajouter une icône personnalisée
-    mapboxgl.Map.prototype.on('load', function() {
+    maplibregl.Map.prototype.on('load', function() {
       // this.addImage('custom-marker', '/assets/img/map_point.png');
     });
 
@@ -237,11 +241,12 @@ export class ChoosePointComponent implements AfterViewInit {
 
   setCenter(point: Point){
     this.center = [point.longitude, point.lattitude];
-
+    this.updateMarkerData();
     // this.map.setCenter({lat: point.lattitude, lng: point.longitude});
   }
-  getMarkerData(): any {
-    return {
+
+  updateMarkerData() {
+    this.markerData = {
       'type': 'FeatureCollection',
       'features': [{
         'type': 'Feature',
@@ -252,6 +257,10 @@ export class ChoosePointComponent implements AfterViewInit {
         'properties': {}
       }]
     };
+  }
+
+  getMarkerData(): any {
+    return this.markerData;
   }
   addClickEventListenerToMap(map) {
     // add 'tap' listener

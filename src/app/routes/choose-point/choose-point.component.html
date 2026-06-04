@@ -1,76 +1,23 @@
 
-<!-- <section *ngIf="station_"> -->
 <section *ngIf="station_" class="d-none1" >
   <div class="d-flex d-lg-flex flex-column-reverse flex-lg-row-reverse g-0 row" style="min-height: 100%; height: 100%;">
       <div class="col-lg-8 pe-0 ps-0 ">
           <div style="width: 100%" class="h-100 map_container">
 
             <mgl-map
-  [style]="mapStyle"
-  [zoom]="[12]"
-  [center]="center"
-  [interactive]="true"
-  [attributionControl]="{}"
-  [scrollZoom]="true"
-  [doubleClickZoom]="true"
-  [touchZoomRotate]="true"
-  [keyboard]="true"
-  [dragRotate]="true"
-  [touchPitch]="true"
-  [pitchWithRotate]="true"
-  [dragPan]="true"
-  [maxZoom]="22"
-  [minZoom]="0"
-  [antialias]="true"
-  [locale]="{
-    'en': 'English',
-    'fr': 'French'
-  }"
->
-  <!-- Cercle -->
-  <mgl-geojson-source
-    id="circle-data"
-    [data]="circleData"
-  >
-  </mgl-geojson-source>
-
-  <!-- Point specifique -->
-  <mgl-geojson-source
-    id="marker-data"
-    [data]="markerData"
-  >
-  </mgl-geojson-source>
-
-  <mgl-layer
-    id="marker"
-    type="symbol"
-    source="marker-data"
-    [layout]="{
-      'icon-image': 'marker-11',
-      'icon-size': 8.5
-    }"
-  >
-  <img src="assets/img/map_point.png" alt="Custom Marker" style="width: 50px; height: 50px;" />
-
-  </mgl-layer>
-</mgl-map>
-
-
-            <!-- </div> -->
+              [style]="mapStyle"
+              (mapLoad)="onMapLoad($event)"
+            >
+            </mgl-map>
 
             <div *ngIf="selected_adr && showContent" class="details_point content">
-              <!-- <p class="p_title "><span style="cursor: pointer; color: white !important; text-decoration: underline; font-size: 15px;" (click)="closeContent()"> {{'see_on_map_link' | translate}}</span> </p> -->
               <div class="d-flex justify-content-end p_title">
-
                 <app-button  (click)="openContent()"  [loading]="loading" class_="" btn_class=" p_title w-auto border-warning btn-custom text-warning"  (click)="closeContent()" [text]="'see_on_map_link' | translate"></app-button>
               </div>
-              <!-- <p class="p_title ">{{'important_information' | translate}}<span style="cursor: pointer; color: white !important; text-decoration: underline; font-size: 15px;" (click)="closeContent()"> {{'see_on_map_link' | translate}}</span> </p> -->
-              <!-- <i class="fas fa-times""></i>  -->
               <div class="details_point1" >
                 <p class="pt-2 p_details" [innerHTML]="selected_adr && selected_adr.description"></p>
               </div>
             </div>
-              <!-- <iframe  width="100%" height="600" class="h-100" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=en&amp;q=1%20Grafton%20Street,%20Dublin,%20Ireland+(My%20Business%20Name)&amp;t=&amp;z=14&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" ></iframe> -->
           </div>
       </div>
 
@@ -119,7 +66,6 @@
 
   </div>
 </section>
-
 
 <app-loading *ngIf="loading"></app-loading>
 

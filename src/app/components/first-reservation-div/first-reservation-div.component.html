@@ -16,31 +16,8 @@
 
             <mgl-map
             [style]="mapStyle"
-            [zoom]="[zoom]"
-            [center]="center"
-            [interactive]="true"
-            [attributionControl]="{}"
-            [scrollZoom]="true"
-            [doubleClickZoom]="true"
-            [touchZoomRotate]="true"
-            [keyboard]="true"
-            [dragRotate]="true"
-            [touchPitch]="true"
-            [pitchWithRotate]="true"
-            [dragPan]="true"
-            [maxZoom]="22"
-            [minZoom]="0"
-            [antialias]="true"
-            [locale]="{
-              'en': 'English',
-              'fr': 'French'
-            }"
+            (mapLoad)="onMapLoad($event)"
             >
-            <!-- <mgl-marker
-              [lngLat]="markerPosition"
-              [draggable]="false"
-            >
-            </mgl-marker> -->
           </mgl-map>
 
 

@@ -1,11 +1,10 @@
 
+/* Hauteur fixe basee sur le viewport : independante du contenu.
+   Casse la boucle de redimensionnement infini de MapLibre (ResizeObserver). */
 mgl-map {
+  display: block;
   width: 100%;
-  height: 100%;
-  height: 90%;
-}
-.mapboxgl-canvas-container.mapboxgl-interactive.mapboxgl-touch-drag-pan.mapboxgl-touch-zoom-rotate {
-  height: 100%;
+  height: 60vh;
 }
 .card{
   margin-bottom: 0!important;

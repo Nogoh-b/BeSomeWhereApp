@@ -1,7 +1,14 @@
 input {
   height: 50px;
 }
+/* Hauteur fixe basee sur le viewport : independante du contenu.
+   Casse la boucle de redimensionnement infini de MapLibre (ResizeObserver). */
+.map_container {
+  height: calc(100vh - 88px) !important;
+  overflow: hidden;
+}
 mgl-map {
+  display: block;
   height: 100%;
   width: 100%;
 }

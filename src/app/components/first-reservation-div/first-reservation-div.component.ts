@@ -5,6 +5,7 @@ import { UserService } from 'src/app/service/user/user.service';
 import { Component, OnInit, Input, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { MapService } from 'src/app/service/map/map.service';
 import { MapboxService } from 'src/app/service/mapbox.service';
+import * as maplibregl from 'maplibre-gl';
 import { LngLatLike } from 'maplibre-gl';
 declare let bootstrap: any;
 
@@ -30,6 +31,7 @@ export class FirstReservationDivComponent implements OnInit {
   circleData ;
     circlePaint ;
   mapStyle: any;
+  private mapInstance: maplibregl.Map | null = null;
   constructor(private mapboxService: MapboxService,private mapService: MapService, private userServiceFireBase: UserServiceFireBase, private userService: UserService) {
     this.mapStyle = this.mapboxService.mapStyle;
   }
@@ -39,9 +41,14 @@ export class FirstReservationDivComponent implements OnInit {
   marker: LngLatLike;
   markerPosition: LngLatLike = [2.3522, 48.8566];
 
+  onMapLoad(map: maplibregl.Map) {
+    this.mapInstance = map;
+    map.setCenter(this.center as [number, number]);
+    map.setZoom(this.zoom);
+  }
+
   onMapMove() {
-    const map = (document.getElementById('map') as any).getMap();
-    this.markerPosition = map.getCenter();
+    // Legacy - no longer needed with imperative control
   }
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
@@ -140,23 +147,17 @@ export class FirstReservationDivComponent implements OnInit {
 
   onClickOnContinent(coordinates: { lat: number, lng: number }, index: number, zoom = 2.0) {
     this.currentIndex = index;
-    // this.mapboxService.centerOnCoordinates([coordinates.lng, coordinates.lat], zoom);
-    // this.mapboxService.addMarker([coordinates.lng, coordinates.lat], `Continent Marker ${index}`);
-    this.marker = [coordinates.lng, coordinates.lat]
-    this.center = [coordinates.lng, coordinates.lat]
-    this.markerPosition = [coordinates.lng, coordinates.lat]
+    this.center = [coordinates.lng, coordinates.lat];
+    if (this.mapInstance) {
+      this.mapInstance.flyTo({ center: this.center as [number, number], zoom });
+    }
   }
 
   centerOnUser(user: any) {
-    // this.mapboxService.centerOnCoordinates([user.longitude, user.lattitude], 10);
-    // this.mapboxService.addMarker([user.longitude, user.lattitude], `User: ${user.name}`);
-
-    // this.mapboxService.clearMarkers(); // Clear previous markers
-    // this.mapboxService.centerOnCoordinates([user.longitude, user.lattitude], 10);
-    // this.mapboxService.addMarker([user.longitude, user.lattitude], `User: ${user.name}`);
-    this.marker = [user.longitude, user.lattitude]
-    this.center = [user.longitude, user.lattitude]
-    this.markerPosition = [user.longitude, user.lattitude]
+    this.center = [user.longitude, user.lattitude];
+    if (this.mapInstance) {
+      this.mapInstance.flyTo({ center: this.center as [number, number], zoom: 10 });
+    }
   }
 
   groupUsersByCountry(users: any[]): { [key: string]: any[] } {
